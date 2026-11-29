@@ -10,32 +10,33 @@ Columns:
 - **AUC**: mean of the score curve over views 1..k
 - **% greedy**: per object, (method - start) / (greedy - start), averaged
 - **Binary**: fraction of visible patches seen at all
+- **Rel. improvement**: relative improvement, (method - farthest) / (greedy - farthest) from mean scores; 0 = farthest-point, 1 = greedy (agents: per seed, then mean +/- std)
 
 ## Test seen (ModelNet10 classes, held-out objects)
 
-| Method | Score | Obj SD | AUC | % greedy | Binary |
-|---|---|---|---|---|---|
-| random | 0.549 | 0.080 | 0.406 | 66.6 | 0.817 |
-| farthest | 0.604 | 0.085 | 0.442 | 78.2 | 0.870 |
-| fixed_seq | 0.656 | 0.062 | 0.479 | 87.5 | 0.894 |
-| top_k_area | 0.645 | 0.090 | 0.466 | 84.5 | 0.885 |
-| greedy | 0.719 | 0.070 | 0.519 | 100.0 | 0.910 |
-| full | 0.705 +/- 0.004 | 0.074 | 0.480 +/- 0.004 | 97.2 +/- 0.8 | 0.893 +/- 0.002 |
-| hist1 | 0.701 +/- 0.001 | 0.074 | 0.478 +/- 0.003 | 96.4 +/- 0.1 | 0.894 +/- 0.002 |
-| nodirs | 0.698 +/- 0.005 | 0.076 | 0.471 +/- 0.007 | 95.8 +/- 0.9 | 0.892 +/- 0.002 |
+| Method | Score | Obj SD | AUC | % greedy | Binary | Rel. improvement |
+|---|---|---|---|---|---|---|
+| random | 0.549 | 0.080 | 0.406 | 66.6 | 0.817 | -0.47 |
+| farthest | 0.604 | 0.085 | 0.442 | 78.2 | 0.870 | 0.00 |
+| fixed_seq | 0.656 | 0.062 | 0.479 | 87.5 | 0.894 | 0.46 |
+| top_k_area | 0.645 | 0.090 | 0.466 | 84.5 | 0.885 | 0.36 |
+| greedy | 0.719 | 0.070 | 0.519 | 100.0 | 0.910 | 1.00 |
+| full | 0.705 +/- 0.004 | 0.074 | 0.480 +/- 0.004 | 97.2 +/- 0.8 | 0.893 +/- 0.002 | 0.88 +/- 0.04 |
+| hist1 | 0.701 +/- 0.001 | 0.074 | 0.478 +/- 0.003 | 96.4 +/- 0.1 | 0.894 +/- 0.002 | 0.85 +/- 0.00 |
+| nodirs | 0.698 +/- 0.005 | 0.076 | 0.471 +/- 0.007 | 95.8 +/- 0.9 | 0.892 +/- 0.002 | 0.82 +/- 0.04 |
 
 ## Test unseen (10 classes not used in training)
 
-| Method | Score | Obj SD | AUC | % greedy | Binary |
-|---|---|---|---|---|---|
-| random | 0.534 | 0.090 | 0.400 | 66.0 | 0.835 |
-| farthest | 0.596 | 0.082 | 0.436 | 79.6 | 0.881 |
-| fixed_seq | 0.611 | 0.083 | 0.452 | 82.0 | 0.889 |
-| top_k_area | 0.634 | 0.099 | 0.457 | 86.1 | 0.884 |
-| greedy | 0.697 | 0.080 | 0.506 | 100.0 | 0.918 |
-| full | 0.630 +/- 0.007 | 0.105 | 0.444 +/- 0.003 | 85.8 +/- 1.5 | 0.882 +/- 0.003 |
-| hist1 | 0.629 +/- 0.005 | 0.104 | 0.445 +/- 0.003 | 85.7 +/- 1.0 | 0.884 +/- 0.003 |
-| nodirs | 0.626 +/- 0.007 | 0.099 | 0.438 +/- 0.006 | 85.0 +/- 1.5 | 0.881 +/- 0.006 |
+| Method | Score | Obj SD | AUC | % greedy | Binary | Rel. improvement |
+|---|---|---|---|---|---|---|
+| random | 0.534 | 0.090 | 0.400 | 66.0 | 0.835 | -0.61 |
+| farthest | 0.596 | 0.082 | 0.436 | 79.6 | 0.881 | 0.00 |
+| fixed_seq | 0.611 | 0.083 | 0.452 | 82.0 | 0.889 | 0.15 |
+| top_k_area | 0.634 | 0.099 | 0.457 | 86.1 | 0.884 | 0.38 |
+| greedy | 0.697 | 0.080 | 0.506 | 100.0 | 0.918 | 1.00 |
+| full | 0.630 +/- 0.007 | 0.105 | 0.444 +/- 0.003 | 85.8 +/- 1.5 | 0.882 +/- 0.003 | 0.33 +/- 0.07 |
+| hist1 | 0.629 +/- 0.005 | 0.104 | 0.445 +/- 0.003 | 85.7 +/- 1.0 | 0.884 +/- 0.003 | 0.33 +/- 0.04 |
+| nodirs | 0.626 +/- 0.007 | 0.099 | 0.438 +/- 0.006 | 85.0 +/- 1.5 | 0.881 +/- 0.006 | 0.29 +/- 0.07 |
 
 ## Per-seed final score
 
@@ -50,13 +51,13 @@ Columns:
 
 ## Greedy vs. optimal (k = 3, test seen, baselines only)
 
-| Method | Score | Obj SD | AUC | % greedy | Binary |
-|---|---|---|---|---|---|
-| random | 0.468 | 0.087 | 0.351 | 59.3 | 0.748 |
-| farthest | 0.528 | 0.089 | 0.388 | 74.5 | 0.828 |
-| top_k_area | 0.572 | 0.116 | 0.407 | 81.6 | 0.813 |
-| greedy | 0.646 | 0.080 | 0.453 | 100.0 | 0.878 |
-| optimal | 0.653 | 0.077 | 0.440 | 101.8 | 0.879 |
+| Method | Score | Obj SD | AUC | % greedy | Binary | Rel. improvement |
+|---|---|---|---|---|---|---|
+| random | 0.468 | 0.087 | 0.351 | 59.3 | 0.748 | -0.51 |
+| farthest | 0.528 | 0.089 | 0.388 | 74.5 | 0.828 | 0.00 |
+| top_k_area | 0.572 | 0.116 | 0.407 | 81.6 | 0.813 | 0.38 |
+| greedy | 0.646 | 0.080 | 0.453 | 100.0 | 0.878 | 1.00 |
+| optimal | 0.653 | 0.077 | 0.440 | 101.8 | 0.879 | 1.06 |
 
 ## Learning curves (training meshes, eval return = 10 x score gain)
 
@@ -86,29 +87,29 @@ fixed_seq is fit on the varied training meshes (`results/diverse/fixed_seq_k4.np
 
 ### Test seen (varied classes, held-out objects)
 
-| Method | Score | Obj SD | AUC | % greedy | Binary |
-|---|---|---|---|---|---|
-| random | 0.568 | 0.098 | 0.431 | 65.2 | 0.870 |
-| farthest | 0.624 | 0.095 | 0.463 | 77.0 | 0.918 |
-| fixed_seq | 0.682 | 0.085 | 0.506 | 87.0 | 0.939 |
-| top_k_area | 0.676 | 0.103 | 0.507 | 85.3 | 0.934 |
-| greedy | 0.744 | 0.084 | 0.551 | 100.0 | 0.949 |
-| full | 0.713 +/- 0.003 | 0.091 | 0.508 +/- 0.007 | 93.0 +/- 0.5 | 0.936 +/- 0.001 |
-| hist1 | 0.708 +/- 0.004 | 0.091 | 0.501 +/- 0.004 | 92.1 +/- 0.8 | 0.936 +/- 0.001 |
-| nodirs | 0.709 +/- 0.002 | 0.092 | 0.505 +/- 0.006 | 92.2 +/- 0.5 | 0.934 +/- 0.002 |
+| Method | Score | Obj SD | AUC | % greedy | Binary | Rel. improvement |
+|---|---|---|---|---|---|---|
+| random | 0.568 | 0.098 | 0.431 | 65.2 | 0.870 | -0.47 |
+| farthest | 0.624 | 0.095 | 0.463 | 77.0 | 0.918 | 0.00 |
+| fixed_seq | 0.682 | 0.085 | 0.506 | 87.0 | 0.939 | 0.48 |
+| top_k_area | 0.676 | 0.103 | 0.507 | 85.3 | 0.934 | 0.43 |
+| greedy | 0.744 | 0.084 | 0.551 | 100.0 | 0.949 | 1.00 |
+| full | 0.713 +/- 0.003 | 0.091 | 0.508 +/- 0.007 | 93.0 +/- 0.5 | 0.936 +/- 0.001 | 0.74 +/- 0.02 |
+| hist1 | 0.708 +/- 0.004 | 0.091 | 0.501 +/- 0.004 | 92.1 +/- 0.8 | 0.936 +/- 0.001 | 0.70 +/- 0.03 |
+| nodirs | 0.709 +/- 0.002 | 0.092 | 0.505 +/- 0.006 | 92.2 +/- 0.5 | 0.934 +/- 0.002 | 0.71 +/- 0.02 |
 
 ### Test unseen (same 10 unseen classes and objects as above)
 
-| Method | Score | Obj SD | AUC | % greedy | Binary |
-|---|---|---|---|---|---|
-| random | 0.534 | 0.090 | 0.400 | 66.0 | 0.835 |
-| farthest | 0.596 | 0.082 | 0.436 | 79.6 | 0.881 |
-| fixed_seq | 0.623 | 0.083 | 0.454 | 84.2 | 0.894 |
-| top_k_area | 0.634 | 0.099 | 0.457 | 86.1 | 0.884 |
-| greedy | 0.697 | 0.080 | 0.506 | 100.0 | 0.918 |
-| full | 0.647 +/- 0.004 | 0.099 | 0.452 +/- 0.002 | 89.0 +/- 0.8 | 0.889 +/- 0.003 |
-| hist1 | 0.641 +/- 0.005 | 0.096 | 0.448 +/- 0.002 | 87.8 +/- 1.0 | 0.886 +/- 0.001 |
-| nodirs | 0.642 +/- 0.002 | 0.097 | 0.449 +/- 0.005 | 88.1 +/- 0.5 | 0.889 +/- 0.003 |
+| Method | Score | Obj SD | AUC | % greedy | Binary | Rel. improvement |
+|---|---|---|---|---|---|---|
+| random | 0.534 | 0.090 | 0.400 | 66.0 | 0.835 | -0.61 |
+| farthest | 0.596 | 0.082 | 0.436 | 79.6 | 0.881 | 0.00 |
+| fixed_seq | 0.623 | 0.083 | 0.454 | 84.2 | 0.894 | 0.27 |
+| top_k_area | 0.634 | 0.099 | 0.457 | 86.1 | 0.884 | 0.38 |
+| greedy | 0.697 | 0.080 | 0.506 | 100.0 | 0.918 | 1.00 |
+| full | 0.647 +/- 0.004 | 0.099 | 0.452 +/- 0.002 | 89.0 +/- 0.8 | 0.889 +/- 0.003 | 0.50 +/- 0.04 |
+| hist1 | 0.641 +/- 0.005 | 0.096 | 0.448 +/- 0.002 | 87.8 +/- 1.0 | 0.886 +/- 0.001 | 0.44 +/- 0.05 |
+| nodirs | 0.642 +/- 0.002 | 0.097 | 0.449 +/- 0.005 | 88.1 +/- 0.5 | 0.889 +/- 0.003 | 0.45 +/- 0.02 |
 
 ### Per-seed final score
 
@@ -123,12 +124,12 @@ fixed_seq is fit on the varied training meshes (`results/diverse/fixed_seq_k4.np
 
 ### Furniture vs. varied training on the unseen classes (full condition)
 
-Gap closed = (agent - farthest) / (greedy - farthest), from the mean scores.
+Relative improvement = (agent - farthest) / (greedy - farthest), per seed, then mean +/- std.
 
-| Training classes | Score | Seed range | Gap closed | % greedy |
+| Training classes | Score | Seed range | Relative improvement | % greedy |
 |---|---|---|---|---|
-| furniture (ModelNet10) | 0.630 +/- 0.007 | 0.621 - 0.638 | 0.33 | 85.8 +/- 1.5 |
-| varied | 0.647 +/- 0.004 | 0.642 - 0.652 | 0.50 | 89.0 +/- 0.8 |
+| furniture (ModelNet10) | 0.630 +/- 0.007 | 0.621 - 0.638 | 0.33 +/- 0.07 | 85.8 +/- 1.5 |
+| varied | 0.647 +/- 0.004 | 0.642 - 0.652 | 0.50 +/- 0.04 | 89.0 +/- 0.8 |
 
 Per unseen class (20 objects each), final score averaged over the 5 seeds:
 

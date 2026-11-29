@@ -74,27 +74,39 @@ def evaluate(files, k, policies=None, img=32, with_optimal=False, fixed_seq=None
     return res
 
 
+def relative_improvement(score, res):
+    ''' (score - farthest) / (greedy - farthest), from mean scores: 0 = farthest-point, 1 = greedy. '''
+    far, g = np.mean(res["farthest"]["final"]), np.mean(res["greedy"]["final"])
+    return (score - far) / (g - far)
+
+
 def summarize(res):
-    ''' One row per method. %greedy = share of greedy's gain over the start view. '''
+    ''' One row per method. %greedy = share of greedy's gain over the start view.
+        rel.imp = relative improvement from farthest-point toward greedy. '''
     g = np.array(res["greedy"]["final"])
-    print(f"{'method':14s} {'score':>7s} {'±obj':>6s} {'AUC':>6s} {'%greedy':>8s} {'binary':>7s}")
+    print(f"{'method':14s} {'score':>7s} {'±obj':>6s} {'AUC':>6s} {'%greedy':>8s} {'binary':>7s} {'rel.imp':>8s}")
     for m, r in res.items():
         f = np.array(r["final"])
         start = np.array([c[0] for c in r["curves"]])
         pg = np.mean((f - start) / np.maximum(g - start, 1e-9))
         auc = np.mean([np.mean(c) for c in r["curves"]])
-        print(f"{m:14s} {f.mean():7.3f} {f.std():6.3f} {auc:6.3f} {100*pg:7.1f}% {np.mean(r['coverage']):7.3f}")
+        ri = relative_improvement(f.mean(), res)
+        print(f"{m:14s} {f.mean():7.3f} {f.std():6.3f} {auc:6.3f} {100*pg:7.1f}% {np.mean(r['coverage']):7.3f} {ri:8.2f}")
 
 
 def across_seeds(res, label):
-    ''' Methods named "<label>_s<seed>": mean score per seed -> mean ± std across seeds. '''
+    ''' Methods named "<label>_s<seed>": mean score per seed -> mean ± std across seeds,
+        for the score and the relative improvement. '''
     per_seed = {m: float(np.mean(r["final"])) for m, r in res.items() if m.startswith(label + "_s")}
     if not per_seed:
         print(f"{label:10s} no runs found")
         return per_seed
     v = np.array(list(per_seed.values()))
+    ri = relative_improvement(v, res)
     sd = v.std(ddof=1) if len(v) > 1 else float("nan")
-    print(f"{label:10s} {v.mean():.3f} ± {sd:.3f} across {len(v)} seeds   {per_seed}")
+    ri_sd = ri.std(ddof=1) if len(v) > 1 else float("nan")
+    print(f"{label:10s} {v.mean():.3f} ± {sd:.3f}  rel.imp {ri.mean():.2f} ± {ri_sd:.2f}  "
+          f"across {len(v)} seeds   {per_seed}")
     return per_seed
 
 
