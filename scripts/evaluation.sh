@@ -18,8 +18,6 @@ for split in test_seen test_unseen; do
         --fixed-seq results/fixed_seq_k4.npy --optimal --device cuda
 done
 
-uv run --project SLM-Lab python src/evaluate.py --cache data/cache/test_seen --k 3 --optimal
-
 uv run --project SLM-Lab python src/metrics.py "${RUNS[@]}" --floor ${FLOOR}
 
 uv run --project SLM-Lab python src/figures.py "${RUNS[@]}" --random ${FLOOR} --farthest ${THRESHOLD} --greedy ${GREEDY} \
