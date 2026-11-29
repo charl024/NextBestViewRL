@@ -15,7 +15,7 @@ uv run --project SLM-Lab python src/fixed_sequence.py --cache data/cache/train -
 
 for split in test_seen test_unseen; do
     uv run --project SLM-Lab python src/evaluate.py --cache data/cache/$split --k 4 "${RUNS[@]}" \
-        --fixed-seq results/fixed_seq_k4.npy --device cuda
+        --fixed-seq results/fixed_seq_k4.npy --optimal --device cuda
 done
 
 uv run --project SLM-Lab python src/evaluate.py --cache data/cache/test_seen --k 3 --optimal

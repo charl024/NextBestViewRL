@@ -1,5 +1,7 @@
 """Baselines, for comparison"""
 
+import itertools
+
 import numpy as np
 
 def random_views(P, views, start, k, rng):
@@ -35,21 +37,23 @@ def greedy(P, views, start, k, rng=None):
         best = np.maximum(best, P[a])
     return chosen
 
-def optimal_k3(P, views, start, k=3, rng=None):
-    ''' Brute force search, goes through all pairs '''
-    base = P[start]
-    best_val, best_pair = -1.0, None
-    for i in range(len(P)):
-        if i == start:
+def optimal(P, views, start, k, rng=None):
+    ''' Brute force search over all view sets after the start view (k = 3 or 4).
+        Loops over the first k - 2 views; the last view is scored for all candidates at once. '''
+    assert k in (3, 4), "brute force is limited to k = 3 or 4"
+    rest = np.array([v for v in range(len(P)) if v != start])
+    best_val, best_set = -1.0, None
+    for combo in itertools.combinations(range(len(rest)), k - 2):
+        last = rest[combo[-1] + 1:]                     # each set once, in index order
+        if len(last) == 0:
             continue
-        Bi = np.maximum(base, P[i])
-        vals = np.maximum(Bi, P).sum(axis=1)
-        vals[[start, i]] = -1.0
-        vals[:i] = -1.0
+        chosen = rest[list(combo)]
+        B = np.maximum.reduce([P[start], *P[chosen]])
+        vals = np.maximum(B, P[last]).sum(axis=1)
         j = int(vals.argmax())
         if vals[j] > best_val:
-            best_val, best_pair = vals[j], (i, j)
-    return [start, *best_pair]
+            best_val, best_set = vals[j], [*chosen, last[j]]
+    return [start, *(int(v) for v in best_set)]
 
 def fixed_sequence(P, views, start, k, rng=None, seq=None):
     ''' Shape-blind baseline: the same views for every object with the same start view.

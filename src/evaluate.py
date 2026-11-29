@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from baselines import BASELINES, fixed_sequence, optimal_k3
+from baselines import BASELINES, fixed_sequence, optimal
 from score import binary_coverage, curve, load_cache
 
 
@@ -42,8 +42,8 @@ def evaluate(files, k, policies=None, img=32, with_optimal=False, fixed_seq=None
     starts = fixed_starts(files, seed=seed)
     rng = np.random.default_rng(seed)
     methods = dict(BASELINES)
-    if with_optimal and k == 3:
-        methods["optimal"] = optimal_k3
+    if with_optimal:
+        methods["optimal"] = optimal
     if fixed_seq is not None:
         assert fixed_seq.shape[1] >= k, f"fixed sequences were fit for k = {fixed_seq.shape[1]}"
         methods["fixed_seq"] = partial(fixed_sequence, seq=fixed_seq)
@@ -104,7 +104,7 @@ def main():
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--img", type=int, default=32)
     ap.add_argument("--runs", action="append", default=[])      # label=glob of SLM-Lab run folders
-    ap.add_argument("--optimal", action="store_true")           # brute force, k = 3 only
+    ap.add_argument("--optimal", action="store_true")           # brute force, k = 3 or 4
     ap.add_argument("--fixed-seq", default=None)                # .npy from src/fixed_sequence.py
     ap.add_argument("--max-files", type=int, default=None)      # use only the first N files
     ap.add_argument("--device", default="cpu")

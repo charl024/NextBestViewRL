@@ -99,7 +99,7 @@ log "fixed sequences"
 for split in test_seen_div test_unseen; do
     log "evaluate $split"
     "${SLM[@]}" src/evaluate.py --cache "data/cache/$split" --k 4 "${RUNS[@]}" \
-        --fixed-seq "$OUT/fixed_seq_k4.npy" --device "$DEVICE" --out "$OUT" | tee "$OUT/eval_${split}_k4.txt"
+        --fixed-seq "$OUT/fixed_seq_k4.npy" --optimal --device "$DEVICE" --out "$OUT" | tee "$OUT/eval_${split}_k4.txt"
 done
 
 log "learning-curve metrics"
