@@ -69,14 +69,99 @@ Baseline returns on all 500 training meshes (k = 4, same fixed start views; from
 | top_k_area | 0.633 | 4.108 |
 | greedy | 0.713 | 4.910 |
 
-Threshold = farthest-point return (3.82); floor = random return (3.25); greedy return (4.91) is the reference line in the learning-curve figure.
+Floor = random return (3.25): a run fails if it never reaches it. The random, farthest-point (3.82), and greedy (4.91) returns are the reference lines in the learning-curve figure.
 
-| Condition | AUC | Final return | Frames to threshold (per seed) | Failed | Minutes per run |
+| Condition | AUC | Final return | Failed | Minutes per run |
+|---|---|---|---|---|
+| full | 4.624 +/- 0.025 | 4.747 +/- 0.087 | 0/5 | 31.8 - 32.2 |
+| hist1 | 4.616 +/- 0.018 | 4.724 +/- 0.090 | 0/5 | 31.9 - 32.3 |
+| nodirs | 4.571 +/- 0.054 | 4.697 +/- 0.107 | 0/5 | 31.9 - 32.3 |
+
+## Varied training classes
+
+Same conditions, seeds, and settings, trained on 10 varied classes instead of ModelNet10:
+chair, person, plant, cone, bowl, tent, keyboard, laptop, stairs, radio (50 objects per class, 500 in total).
+Specs `nbv_div_full`, `nbv_div_hist1`, `nbv_div_nodirs`; outputs in `results/diverse/`.
+fixed_seq is fit on the varied training meshes (`results/diverse/fixed_seq_k4.npy`).
+
+### Test seen (varied classes, held-out objects)
+
+| Method | Score | Obj SD | AUC | % greedy | Binary |
 |---|---|---|---|---|---|
-| full | 4.624 +/- 0.025 | 4.747 +/- 0.087 | 120k, 180k, 140k, 120k, 160k | 0/5 | 31.8 - 32.2 |
-| hist1 | 4.616 +/- 0.018 | 4.724 +/- 0.090 | 140k, 180k, 140k, 160k, 120k | 0/5 | 31.9 - 32.3 |
-| nodirs | 4.571 +/- 0.054 | 4.697 +/- 0.107 | 180k, 200k, 140k, 180k, 220k | 0/5 | 31.9 - 32.3 |
+| random | 0.568 | 0.098 | 0.431 | 65.2 | 0.870 |
+| farthest | 0.624 | 0.095 | 0.463 | 77.0 | 0.918 |
+| fixed_seq | 0.682 | 0.085 | 0.506 | 87.0 | 0.939 |
+| top_k_area | 0.676 | 0.103 | 0.507 | 85.3 | 0.934 |
+| greedy | 0.744 | 0.084 | 0.551 | 100.0 | 0.949 |
+| full | 0.713 +/- 0.003 | 0.091 | 0.508 +/- 0.007 | 93.0 +/- 0.5 | 0.936 +/- 0.001 |
+| hist1 | 0.708 +/- 0.004 | 0.091 | 0.501 +/- 0.004 | 92.1 +/- 0.8 | 0.936 +/- 0.001 |
+| nodirs | 0.709 +/- 0.002 | 0.092 | 0.505 +/- 0.006 | 92.2 +/- 0.5 | 0.934 +/- 0.002 |
+
+### Test unseen (same 10 unseen classes and objects as above)
+
+| Method | Score | Obj SD | AUC | % greedy | Binary |
+|---|---|---|---|---|---|
+| random | 0.534 | 0.090 | 0.400 | 66.0 | 0.835 |
+| farthest | 0.596 | 0.082 | 0.436 | 79.6 | 0.881 |
+| fixed_seq | 0.623 | 0.083 | 0.454 | 84.2 | 0.894 |
+| top_k_area | 0.634 | 0.099 | 0.457 | 86.1 | 0.884 |
+| greedy | 0.697 | 0.080 | 0.506 | 100.0 | 0.918 |
+| full | 0.647 +/- 0.004 | 0.099 | 0.452 +/- 0.002 | 89.0 +/- 0.8 | 0.889 +/- 0.003 |
+| hist1 | 0.641 +/- 0.005 | 0.096 | 0.448 +/- 0.002 | 87.8 +/- 1.0 | 0.886 +/- 0.001 |
+| nodirs | 0.642 +/- 0.002 | 0.097 | 0.449 +/- 0.005 | 88.1 +/- 0.5 | 0.889 +/- 0.003 |
+
+### Per-seed final score
+
+| Condition | Split | s11 | s22 | s33 | s44 | s55 | Mean +/- SD |
+|---|---|---|---|---|---|---|---|
+| full | test seen (varied) | 0.709 | 0.712 | 0.714 | 0.713 | 0.716 | 0.713 +/- 0.003 |
+| hist1 | test seen (varied) | 0.704 | 0.706 | 0.707 | 0.713 | 0.710 | 0.708 +/- 0.004 |
+| nodirs | test seen (varied) | 0.708 | 0.707 | 0.709 | 0.712 | 0.708 | 0.709 +/- 0.002 |
+| full | test unseen | 0.649 | 0.652 | 0.645 | 0.642 | 0.646 | 0.647 +/- 0.004 |
+| hist1 | test unseen | 0.641 | 0.642 | 0.632 | 0.645 | 0.642 | 0.641 +/- 0.005 |
+| nodirs | test unseen | 0.639 | 0.640 | 0.643 | 0.643 | 0.645 | 0.642 +/- 0.002 |
+
+### Furniture vs. varied training on the unseen classes (full condition)
+
+Gap closed = (agent - farthest) / (greedy - farthest), from the mean scores.
+
+| Training classes | Score | Seed range | Gap closed | % greedy |
+|---|---|---|---|---|
+| furniture (ModelNet10) | 0.630 +/- 0.007 | 0.621 - 0.638 | 0.33 | 85.8 +/- 1.5 |
+| varied | 0.647 +/- 0.004 | 0.642 - 0.652 | 0.50 | 89.0 +/- 0.8 |
+
+Per unseen class (20 objects each), final score averaged over the 5 seeds:
+
+| Class | Furniture | Varied | Difference |
+|---|---|---|---|
+| bottle | 0.631 | 0.693 | +0.062 |
+| bookshelf | 0.448 | 0.499 | +0.051 |
+| vase | 0.574 | 0.601 | +0.027 |
+| guitar | 0.748 | 0.773 | +0.025 |
+| airplane | 0.711 | 0.722 | +0.012 |
+| bench | 0.685 | 0.691 | +0.006 |
+| cup | 0.573 | 0.576 | +0.004 |
+| lamp | 0.580 | 0.583 | +0.003 |
+| piano | 0.671 | 0.664 | -0.008 |
+| car | 0.677 | 0.664 | -0.014 |
+
+### Learning curves (varied training meshes)
+
+Baseline returns on the 500 varied training meshes (from `results/diverse/eval_train_div_k4.json`):
+
+| Baseline | Score | Return |
+|---|---|---|
+| random | 0.567 | 3.202 |
+| farthest | 0.620 | 3.727 |
+| top_k_area | 0.675 | 4.279 |
+| greedy | 0.744 | 4.966 |
+
+| Condition | AUC | Final return | Failed | Minutes per run |
+|---|---|---|---|---|
+| full | 4.611 +/- 0.022 | 4.801 +/- 0.164 | 0/5 | 31.0 - 31.2 |
+| hist1 | 4.582 +/- 0.031 | 4.788 +/- 0.180 | 0/5 | 31.0 - 31.4 |
+| nodirs | 4.564 +/- 0.034 | 4.775 +/- 0.159 | 0/5 | 31.2 - 31.2 |
 
 ## Compute
 
-15 runs x 5M frames on one NVIDIA RTX 5090, 3 runs in parallel (about 2,500 fps each), about 32 minutes per run, about 2 h 40 min for the full matrix.
+Each matrix: 15 runs x 5M frames on one NVIDIA RTX 5090, 3 runs in parallel (about 2,500 fps each), about 31-32 minutes per run, about 2 h 40 min per matrix. Two matrices (furniture and varied training): 30 runs, about 5 h 20 min.

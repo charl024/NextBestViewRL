@@ -103,7 +103,7 @@ for split in test_seen_div test_unseen; do
 done
 
 log "learning-curve metrics"
-"${SLM[@]}" src/metrics.py "${RUNS[@]}" --threshold "$THRESHOLD" --floor "$FLOOR" --out "$OUT" | tee "$OUT/metrics.txt"
+"${SLM[@]}" src/metrics.py "${RUNS[@]}" --floor "$FLOOR" --out "$OUT" | tee "$OUT/metrics.txt"
 
 log "figures"
 VIEW_RUNS=(SLM-Lab/data/nbv_div_full_*/)
