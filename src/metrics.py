@@ -1,7 +1,7 @@
 """Learning-curve metrics and the run manifest, from SLM-Lab output folders.
 
     uv run --project SLM-Lab python src/metrics.py --runs "full=SLM-Lab/data/nbv_full_*" \
-        --runs "hist1=SLM-Lab/data/nbv_hist1_*" --threshold 3.82 --floor 3.25
+        --runs "hist1=SLM-Lab/data/nbv_hist1_*" --floor 3.25
 """
 import argparse
 import csv
@@ -28,11 +28,9 @@ def device_of(run_dir):
     return "unknown"
 
 
-def metrics(df, threshold, floor):
+def metrics(df, floor):
     t, r = df["frame"].to_numpy(), df["total_reward"].to_numpy()
-    hit = np.flatnonzero(r >= threshold)
     return dict(auc=float(np.trapezoid(r, t) / (t[-1] - t[0])), final=float(r[-1]),
-                to_threshold=int(t[hit[0]]) if len(hit) else None,
                 failed=bool(r.max() < floor), wall_min=round(float(df["wall_t"].iloc[-1]) / 60, 1))
 
 
@@ -51,7 +49,6 @@ def write_manifest(rows, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", action="append", required=True)   # label=glob of SLM-Lab run folders
-    ap.add_argument("--threshold", type=float, required=True)   # farthest-point return on the train meshes
     ap.add_argument("--floor", type=float, required=True)       # random return on the train meshes
     ap.add_argument("--out", default="results")
     a = ap.parse_args()
@@ -63,7 +60,7 @@ def main():
         for d in final_runs(pattern):
             seed, df, spec = load_run(d)
             runs[seed] = df
-            rows[seed] = m = metrics(df, a.threshold, a.floor)
+            rows[seed] = m = metrics(df, a.floor)
             manifest.append(dict(condition=label, spec_name=spec["name"], seed=seed,
                                  frame_budget=spec["env"]["max_frame"], status="completed",
                                  output_path=d, wall_minutes=m["wall_min"], device=device_of(d)))
@@ -74,7 +71,6 @@ def main():
         auc = np.array([m["auc"] for m in rows.values()])
         fin = np.array([m["final"] for m in rows.values()])
         print(f"{label:8s} AUC {auc.mean():.3f} +/- {sd(auc):.3f}  final {fin.mean():.3f} +/- {sd(fin):.3f}  "
-              f"to_threshold {[m['to_threshold'] for m in rows.values()]}  "
               f"failed {sum(m['failed'] for m in rows.values())}/{len(rows)}  "
               f"minutes {[m['wall_min'] for m in rows.values()]}")
 
